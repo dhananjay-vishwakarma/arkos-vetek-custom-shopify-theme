@@ -1,0 +1,51 @@
+<section class="page-hero page-shell">
+  <p class="eyebrow">Checkout</p>
+  <h1>Your cart</h1>
+</section>
+
+<section class="page-shell cart-page">
+  {% if cart.item_count > 0 %}
+    <form action="{{ routes.cart_url }}" method="post">
+      <div class="cart-lines">
+        {% for item in cart.items %}
+          <div class="cart-line">
+            <a href="{{ item.url }}">
+              {% if item.image %}
+                {{ item.image | image_url: width: 180 | image_tag: loading: 'lazy', alt: item.product.title }}
+              {% endif %}
+            </a>
+            <div>
+              <h2><a href="{{ item.url }}">{{ item.product.title }}</a></h2>
+              {% unless item.variant.title == 'Default Title' %}
+                <p class="cart-line__variant">{{ item.variant.title }}</p>
+              {% endunless %}
+              <p class="cart-line__price">{{ item.final_line_price | money }}</p>
+              <label class="quantity-field">
+                <span>Quantity</span>
+                <input type="number" name="updates[]" value="{{ item.quantity }}" min="0" inputmode="numeric" aria-label="Quantity for {{ item.product.title | escape }}">
+              </label>
+              <a class="text-link icon-link" href="{{ item.url_to_remove }}"><i class="fa-solid fa-trash-can" aria-hidden="true"></i><span>Remove</span></a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+      <div class="cart-summary">
+        <div>
+          <p>Subtotal</p>
+          <strong>{{ cart.total_price | money }}</strong>
+          <small>Taxes and shipping are calculated at checkout.</small>
+        </div>
+        <div class="cart-summary__actions">
+          <button class="button button--secondary" type="submit" name="update"><i class="fa-solid fa-rotate" aria-hidden="true"></i><span>Update cart</span></button>
+          <button class="button" type="submit" name="checkout"><i class="fa-solid fa-credit-card" aria-hidden="true"></i><span>Checkout</span></button>
+        </div>
+      </div>
+    </form>
+  {% else %}
+    <div class="empty-state">
+      <h2>Your cart is empty.</h2>
+      <p>Build a care kit from the VETEK auto-care range.</p>
+      <a class="button" href="/collections/vetek-auto-care"><i class="fa-solid fa-spray-can-sparkles" aria-hidden="true"></i><span>Shop VETEK</span></a>
+    </div>
+  {% endif %}
+</section>

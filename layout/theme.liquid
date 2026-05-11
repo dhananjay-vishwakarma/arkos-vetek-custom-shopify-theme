@@ -1,0 +1,237 @@
+<!doctype html>
+{% assign brand_name = 'Arkos VETEK' %}
+{% assign display_page_title = page_title %}
+{% if display_page_title contains shop.name %}
+  {% assign display_page_title = display_page_title | replace: shop.name, brand_name %}
+{% endif %}
+<html lang="{{ request.locale.iso_code | default: 'en' }}">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#ec1c24">
+    <link rel="canonical" href="{{ canonical_url }}">
+    <title>
+      {{ display_page_title }}
+      {%- if current_tags %} tagged "{{ current_tags | join: ', ' }}"{% endif -%}
+      {%- if current_page != 1 %} - Page {{ current_page }}{% endif -%}
+      {%- unless display_page_title contains brand_name %} - {{ brand_name }}{% endunless -%}
+    </title>
+    {% if page_description %}
+      <meta name="description" content="{{ page_description | escape }}">
+    {% endif %}
+    <meta property="og:site_name" content="{{ brand_name | escape }}">
+    <meta property="og:title" content="{{ display_page_title | escape }}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ canonical_url }}">
+    {% if page_description %}
+      <meta property="og:description" content="{{ page_description | escape }}">
+    {% endif %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    {{ 'arkos-theme.css' | asset_url | stylesheet_tag }}
+    <script src="{{ 'arkos-theme.js' | asset_url }}" defer></script>
+    {{ content_for_header }}
+  </head>
+  <body class="template-{{ template.name | handle }}{% if product %} product-{{ product.handle }}{% endif %}">
+    <a class="skip-link" href="#MainContent">Skip to content</a>
+
+    <div class="announcement">
+      <div class="page-shell">
+        {{ settings.announcement_text | default: 'VETEK auto-care range by Arkos is now live' }}
+      </div>
+    </div>
+
+    <header class="site-header">
+      <div class="page-shell header-inner">
+        <a class="brand-lockup" href="{{ routes.root_url }}" aria-label="{{ brand_name | escape }}">
+          <img class="brand-lockup__vetek" src="https://arkos.in/wp-content/uploads/2025/07/logo-01.png" alt="VETEK">
+          <span class="brand-lockup__divider"></span>
+          <img class="brand-lockup__arkos" src="https://arkos.in/~arkosin/wp-content/uploads/2023/08/Arkos-logo.png" alt="Arkos">
+        </a>
+        <nav class="main-nav" aria-label="Primary navigation">
+          {% for link in linklists['main-menu'].links %}
+            {% assign link_title = link.title | downcase %}
+            {% assign icon_class = 'fa-solid fa-circle-dot' %}
+            {% if link_title contains 'home' %}
+              {% assign icon_class = 'fa-solid fa-house' %}
+            {% elsif link_title contains 'shop' or link_title contains 'catalog' %}
+              {% assign icon_class = 'fa-solid fa-spray-can-sparkles' %}
+            {% elsif link_title contains 'about' %}
+              {% assign icon_class = 'fa-solid fa-shield-halved' %}
+            {% elsif link_title contains 'care' or link_title contains 'guide' %}
+              {% assign icon_class = 'fa-solid fa-screwdriver-wrench' %}
+            {% elsif link_title contains 'contact' %}
+              {% assign icon_class = 'fa-solid fa-headset' %}
+            {% endif %}
+            <a href="{{ link.url }}" {% if link.active %}aria-current="page"{% endif %}>
+              <i class="{{ icon_class }}" aria-hidden="true"></i>
+              <span>{{ link.title }}</span>
+            </a>
+          {% else %}
+            <a href="/"><i class="fa-solid fa-house" aria-hidden="true"></i><span>Home</span></a>
+            <a href="/collections/vetek-auto-care"><i class="fa-solid fa-spray-can-sparkles" aria-hidden="true"></i><span>Shop VETEK</span></a>
+            <a href="/pages/about-vetek"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>About</span></a>
+            <a href="/pages/contact"><i class="fa-solid fa-headset" aria-hidden="true"></i><span>Contact</span></a>
+          {% endfor %}
+        </nav>
+        <div class="header-actions">
+          <a class="header-link" href="{{ routes.search_url }}" data-arkos-drawer-open="search-drawer" aria-haspopup="dialog" aria-controls="search-drawer" aria-expanded="false">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <span>Search</span>
+          </a>
+          <a class="cart-link" href="{{ routes.cart_url }}" aria-label="Cart, {{ cart.item_count }} items" data-arkos-drawer-open="cart-drawer" aria-haspopup="dialog" aria-controls="cart-drawer" aria-expanded="false">
+            <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
+            <span class="cart-link__label">Cart</span>
+            <span class="cart-link__count" aria-hidden="true">{{ cart.item_count }}</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <div class="arkos-drawer" id="search-drawer" role="dialog" aria-modal="true" aria-labelledby="search-drawer-title" aria-hidden="true">
+      <div class="arkos-drawer__overlay" data-arkos-drawer-close></div>
+      <aside class="arkos-drawer__panel arkos-drawer__panel--search" tabindex="-1">
+        <div class="arkos-drawer__header">
+          <div>
+            <p class="eyebrow">Find VETEK products</p>
+            <h2 id="search-drawer-title">Search Arkos VETEK</h2>
+          </div>
+          <button class="arkos-icon-button" type="button" data-arkos-drawer-close aria-label="Close search">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        </div>
+        <form class="drawer-search-form" action="{{ routes.search_url }}" method="get" role="search">
+          <label class="visually-hidden" for="HeaderSearchInput">Search products</label>
+          <div class="drawer-search-form__field">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <input id="HeaderSearchInput" type="search" name="q" value="{{ search.terms | escape }}" placeholder="Search chain cleaner, polish, rust remover" autocomplete="off" data-arkos-autofocus data-arkos-predictive-input aria-controls="PredictiveSearchResults" aria-describedby="PredictiveSearchStatus">
+          </div>
+          <input type="hidden" name="type" value="product">
+          <button class="button" type="submit"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i><span>Search</span></button>
+        </form>
+        <div class="predictive-search" id="PredictiveSearchResults">
+          <p class="predictive-search__status" id="PredictiveSearchStatus" data-arkos-predictive-status aria-live="polite">Type to search the VETEK range.</p>
+          <div data-arkos-predictive-results></div>
+        </div>
+        <div class="drawer-quick-links" aria-label="Popular searches">
+          <a href="{{ routes.search_url }}?q=chain%20cleaner&type=product"><i class="fa-solid fa-link" aria-hidden="true"></i><span>Chain cleaner</span></a>
+          <a href="{{ routes.search_url }}?q=rust%20remover&type=product"><i class="fa-solid fa-bolt" aria-hidden="true"></i><span>Rust remover</span></a>
+          <a href="{{ routes.search_url }}?q=glass%20cleaner&type=product"><i class="fa-solid fa-droplet" aria-hidden="true"></i><span>Glass cleaner</span></a>
+          <a href="{{ routes.search_url }}?q=polish&type=product"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><span>Polish</span></a>
+        </div>
+      </aside>
+    </div>
+
+    <div class="arkos-drawer" id="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title" aria-hidden="true">
+      <div class="arkos-drawer__overlay" data-arkos-drawer-close></div>
+      <aside class="arkos-drawer__panel" tabindex="-1">
+        <div class="arkos-drawer__header">
+          <div>
+            <p class="eyebrow">Ready when you are</p>
+            <h2 id="cart-drawer-title">Your cart</h2>
+          </div>
+          <button class="arkos-icon-button" type="button" data-arkos-drawer-close aria-label="Close cart">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        </div>
+        {% if cart.item_count > 0 %}
+          <form class="drawer-cart" action="{{ routes.cart_url }}" method="post">
+            <div class="drawer-cart__items">
+              {% for item in cart.items %}
+                <article class="drawer-cart-item">
+                  <a class="drawer-cart-item__image" href="{{ item.url }}">
+                    {% if item.image %}
+                      {% assign drawer_item_alt = item.image.alt | default: item.product.title | escape %}
+                      {{ item.image | image_url: width: 180 | image_tag: loading: 'lazy', alt: drawer_item_alt }}
+                    {% else %}
+                      <span>{{ item.product.title }}</span>
+                    {% endif %}
+                  </a>
+                  <div class="drawer-cart-item__content">
+                    <h3><a href="{{ item.url }}">{{ item.product.title }}</a></h3>
+                    {% unless item.variant.title == 'Default Title' %}
+                      <p>{{ item.variant.title }}</p>
+                    {% endunless %}
+                    <strong>{{ item.final_line_price | money }}</strong>
+                    <label class="drawer-cart-item__qty">
+                      <span>Qty</span>
+                      <input type="number" name="updates[]" value="{{ item.quantity }}" min="0" inputmode="numeric">
+                    </label>
+                    <a class="text-link icon-link" href="{{ item.url_to_remove }}"><i class="fa-solid fa-trash-can" aria-hidden="true"></i><span>Remove</span></a>
+                  </div>
+                </article>
+              {% endfor %}
+            </div>
+            <div class="drawer-cart__summary">
+              <p>Subtotal <strong>{{ cart.total_price | money }}</strong></p>
+              <small>Taxes, discounts, and shipping are calculated at checkout.</small>
+              <div class="drawer-cart__actions">
+                <button class="button button--secondary" type="submit" name="update"><i class="fa-solid fa-rotate" aria-hidden="true"></i><span>Update</span></button>
+                <button class="button" type="submit" name="checkout"><i class="fa-solid fa-credit-card" aria-hidden="true"></i><span>Checkout</span></button>
+              </div>
+            </div>
+          </form>
+        {% else %}
+          <div class="drawer-empty">
+            <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
+            <h3>Your cart is empty.</h3>
+            <p>Start with the VETEK auto-care range and add what your workshop needs.</p>
+            <a class="button" href="/collections/vetek-auto-care"><i class="fa-solid fa-spray-can-sparkles" aria-hidden="true"></i><span>Shop VETEK</span></a>
+          </div>
+        {% endif %}
+      </aside>
+    </div>
+
+    <main id="MainContent" tabindex="-1">
+      {{ content_for_layout }}
+    </main>
+
+    <section class="footer-cta" aria-labelledby="footer-cta-heading">
+      <div class="page-shell footer-cta__inner">
+        <p class="eyebrow">Need help choosing?</p>
+        <h2 id="footer-cta-heading">Talk to Arkos support before you buy.</h2>
+        <p>For product questions, workshop enquiries, and bulk requirements, contact the VETEK support team.</p>
+        <div class="hero-actions">
+          <a class="button" href="/pages/contact"><i class="fa-solid fa-headset" aria-hidden="true"></i><span>Contact support</span></a>
+          <a class="button button--ghost" href="/collections/vetek-auto-care"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>View range</span></a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div class="page-shell footer-grid">
+        <div>
+          <img class="footer-logo" src="https://arkos.in/~arkosin/wp-content/uploads/2023/08/Arkos-logo.png" alt="Arkos">
+          <p>ARKOS is an APAR solution focused on technically advanced, affordable mobility products. VETEK brings that care into everyday car and bike maintenance.</p>
+        </div>
+        <div>
+          <h2>Quick Links</h2>
+          <nav class="footer-links" aria-label="Footer navigation">
+            {% for link in linklists.footer.links %}
+              <a href="{{ link.url }}"><i class="fa-solid fa-angle-right" aria-hidden="true"></i><span>{{ link.title }}</span></a>
+            {% else %}
+              <a href="/pages/shipping-policy"><i class="fa-solid fa-truck-fast" aria-hidden="true"></i><span>Shipping</span></a>
+              <a href="/pages/refund-policy"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i><span>Refunds</span></a>
+              <a href="/pages/privacy-policy"><i class="fa-solid fa-user-shield" aria-hidden="true"></i><span>Privacy</span></a>
+              <a href="/pages/terms-of-service"><i class="fa-solid fa-file-contract" aria-hidden="true"></i><span>Terms</span></a>
+            {% endfor %}
+          </nav>
+        </div>
+        <div>
+          <h2>Contact Us</h2>
+          <p>Apar Industries Ltd.<br>18, TTC MIDC Industrial Area,<br>Thane Belapur Road,<br>Opp. Rabale Railway Station,<br>Rabale - 400 701, Navi Mumbai, India</p>
+          <p class="footer-contact-links">
+            <a href="tel:18003133070"><i class="fa-solid fa-phone" aria-hidden="true"></i><span>1800 313 3070</span></a>
+            <a href="mailto:ccare@arkos.in"><i class="fa-solid fa-envelope" aria-hidden="true"></i><span>ccare@arkos.in</span></a>
+          </p>
+        </div>
+      </div>
+      <div class="copyright page-shell">
+        &copy; {{ 'now' | date: '%Y' }} {{ brand_name }}. Powered by Shopify.
+      </div>
+    </footer>
+  </body>
+</html>

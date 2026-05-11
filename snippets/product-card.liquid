@@ -1,0 +1,62 @@
+{% assign card_product = product %}
+<article class="product-card">
+  <div class="product-card__media">
+    <a class="product-card__image" href="{{ card_product.url }}" aria-label="{{ card_product.title | escape }}">
+      {% if card_product.featured_image %}
+        {{ card_product.featured_image | image_url: width: 720 | image_tag: loading: 'lazy', widths: '320, 480, 720', sizes: '(min-width: 990px) 30vw, 90vw', alt: card_product.title }}
+      {% else %}
+        <div class="product-card__placeholder">{{ card_product.title }}</div>
+      {% endif %}
+    </a>
+    <div class="product-card__flags" aria-label="Product status">
+      {% if card_product.available == false %}
+        <span>Sold out</span>
+      {% elsif card_product.compare_at_price > card_product.price %}
+        <span>Offer</span>
+      {% else %}
+        <span>VETEK care</span>
+      {% endif %}
+    </div>
+    <div class="product-card__quick">
+      <a class="quick-action quick-action--ghost" href="{{ card_product.url }}" aria-label="Quick view {{ card_product.title | escape }}">
+        <i class="fa-solid fa-eye" aria-hidden="true"></i>
+        <span>Quick view</span>
+      </a>
+      {% if card_product.available and card_product.price > 0 and card_product.variants.size == 1 %}
+        {% form 'product', card_product, class: 'quick-add-form' %}
+          <input type="hidden" name="id" value="{{ card_product.selected_or_first_available_variant.id }}">
+          <button class="quick-action" type="submit" aria-label="Add {{ card_product.title | escape }} to cart">
+            <i class="fa-solid fa-cart-plus" aria-hidden="true"></i>
+            <span>Quick add</span>
+          </button>
+        {% endform %}
+      {% endif %}
+    </div>
+  </div>
+  <div class="product-card__body">
+    <div class="product-card__topline">
+      <p class="eyebrow">{{ card_product.vendor | default: 'Arkos' }}</p>
+      {% if card_product.type != blank %}
+        <span>{{ card_product.type }}</span>
+      {% endif %}
+    </div>
+    <h2><a href="{{ card_product.url }}">{{ card_product.title }}</a></h2>
+    <p>{{ card_product.description | strip_html | truncate: 118 }}</p>
+    <div class="product-card__benefits" aria-label="Product benefits">
+      <span><i class="fa-solid fa-shield-halved" aria-hidden="true"></i>Arkos backed</span>
+      <span><i class="fa-solid fa-spray-can-sparkles" aria-hidden="true"></i>Auto care</span>
+    </div>
+    <div class="product-card__meta">
+      {% if card_product.available == false %}
+        <span class="quote-label">Sold out</span>
+      {% elsif card_product.price > 0 %}
+        <span class="price">
+          {% if card_product.price_varies %}From {% endif %}{{ card_product.price | money }}
+        </span>
+      {% else %}
+        <span class="quote-label">Price on request</span>
+      {% endif %}
+      <a class="text-link icon-link" href="{{ card_product.url }}"><span>View product</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+    </div>
+  </div>
+</article>

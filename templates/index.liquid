@@ -1,0 +1,99 @@
+{% assign vetek_collection = collections['vetek-auto-care'] %}
+<section class="hero">
+  <div class="page-shell hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow">An APAR Solution</p>
+      <h1 class="hero-title">
+        <span>VETEK</span>
+        <span>Auto Care</span>
+        <span class="hero-title__accent">Expert</span>
+      </h1>
+      <p>Next-generation car and bike care for peak performance and lasting protection.</p>
+      <div class="hero-actions">
+        <a class="button button--hero" href="/collections/vetek-auto-care"><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i><span>Shop VETEK</span></a>
+      </div>
+    </div>
+    <div class="hero-products" aria-label="Featured VETEK products">
+      {% for product in vetek_collection.products limit: 4 %}
+        <a class="hero-product" href="{{ product.url }}">
+          {% if product.featured_image %}
+            {{ product.featured_image | image_url: width: 420 | image_tag: loading: 'eager', alt: product.title }}
+          {% endif %}
+          <span>{{ product.title }}</span>
+        </a>
+      {% else %}
+        <div class="hero-product hero-product--empty">
+          <span>VETEK Auto Care</span>
+          <small>Featured products will appear here when the collection is populated.</small>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="brand-band">
+  <div class="page-shell brand-band__inner">
+    <div>
+      <p class="eyebrow">Why VETEK</p>
+      <h2>Auto-care products for the jobs customers actually repeat.</h2>
+    </div>
+    <p>Clean the chain, lube moving parts, loosen rusted assemblies, refresh glass visibility, clean throttle components, and restore quick shine from one focused Arkos range.</p>
+  </div>
+</section>
+
+<section class="page-shell task-nav" aria-labelledby="care-task-heading">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Shop by care job</p>
+      <h2 id="care-task-heading">Find the right product faster.</h2>
+    </div>
+  </div>
+  <div class="task-grid">
+    <a href="{{ routes.search_url }}?q=chain%20cleaner&type=product"><i class="fa-solid fa-link" aria-hidden="true"></i><span>Clean Chain</span><small>Remove oil, grime, and road dust.</small></a>
+    <a href="{{ routes.search_url }}?q=chain%20lube&type=product"><i class="fa-solid fa-oil-can" aria-hidden="true"></i><span>Lubricate</span><small>Reduce friction on moving parts.</small></a>
+    <a href="{{ routes.search_url }}?q=rust%20remover&type=product"><i class="fa-solid fa-bolt" aria-hidden="true"></i><span>Remove Rust</span><small>Loosen stuck metal assemblies.</small></a>
+    <a href="{{ routes.search_url }}?q=throttle%20body&type=product"><i class="fa-solid fa-gears" aria-hidden="true"></i><span>Clean Intake</span><small>Cut varnish, gum, and sludge.</small></a>
+    <a href="{{ routes.search_url }}?q=glass%20cleaner&type=product"><i class="fa-solid fa-droplet" aria-hidden="true"></i><span>Clear Glass</span><small>Improve everyday visibility.</small></a>
+    <a href="{{ routes.search_url }}?q=polish&type=product"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><span>Polish & Protect</span><small>Refresh trim and body surfaces.</small></a>
+  </div>
+</section>
+
+<section class="section-block product-showcase">
+  <div class="page-shell product-showcase__inner">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Current Range</p>
+        <h2>Shop VETEK auto care</h2>
+      </div>
+      <a class="text-link icon-link" href="/collections/vetek-auto-care"><span>View all</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    <div class="product-grid">
+      {% for product in vetek_collection.products limit: 6 %}
+        {% render 'product-card', product: product %}
+      {% else %}
+        <div class="empty-panel">
+          <h2>Products are being prepared.</h2>
+          <p>The VETEK range will appear here as soon as it is available in Shopify.</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="page-shell proof-grid">
+  <div>
+    <span>01</span>
+    <h2>Cleaner maintenance</h2>
+    <p>Purpose-built products for chain care, throttle cleaning, glass clarity, rust removal, and quick polishing.</p>
+  </div>
+  <div>
+    <span>02</span>
+    <h2>Workshop-ready clarity</h2>
+    <p>Product pages focus on usage, suitable applications, and care guidance instead of vague catalogue language.</p>
+  </div>
+  <div>
+    <span>03</span>
+    <h2>Arkos-backed trust</h2>
+    <p>Branding follows Arkos identity cues and keeps APAR support information visible across the storefront.</p>
+  </div>
+</section>

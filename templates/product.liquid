@@ -1,0 +1,119 @@
+<article class="page-shell product-detail">
+  <div class="product-gallery">
+    <div class="product-media">
+    {% if product.featured_image %}
+      {{ product.featured_image | image_url: width: 980 | image_tag: loading: 'eager', widths: '480, 720, 980', sizes: '(min-width: 990px) 48vw, 92vw', alt: product.title }}
+    {% else %}
+      <div class="product-card__placeholder">{{ product.title }}</div>
+    {% endif %}
+    </div>
+    {% if product.images.size > 1 %}
+      <div class="product-thumbs" aria-label="Product images">
+        {% for image in product.images limit: 4 %}
+          {{ image | image_url: width: 180 | image_tag: loading: 'lazy', widths: '90, 140, 180', sizes: '90px', alt: product.title }}
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+  <div class="product-info">
+    <p class="eyebrow">{{ product.vendor | default: 'Arkos' }} / {{ product.type | default: 'Auto Care' }}</p>
+    <h1>{{ product.title }}</h1>
+    {% if product.available == false %}
+      <p class="quote-label quote-label--large">Sold out</p>
+    {% elsif product.price > 0 %}
+      <p class="product-price">{% if product.price_varies %}From {% endif %}{{ product.price | money }}</p>
+    {% else %}
+      <p class="quote-label quote-label--large">Price on request</p>
+    {% endif %}
+    <div class="product-badges" aria-label="Product highlights">
+      <span><i class="fa-solid fa-shield-halved" aria-hidden="true"></i>Arkos backed</span>
+      <span><i class="fa-solid fa-spray-can-sparkles" aria-hidden="true"></i>Auto-care range</span>
+      {% if product.available %}<span><i class="fa-solid fa-circle-check" aria-hidden="true"></i>Available</span>{% endif %}
+    </div>
+    <div class="rte product-description">
+      {{ product.description }}
+    </div>
+    <div class="product-trust-grid" aria-label="Purchase support">
+      <div>
+        <i class="fa-solid fa-truck-fast" aria-hidden="true"></i>
+        <strong>Fast dispatch</strong>
+        <span>Packed for safe transit from Arkos channels.</span>
+      </div>
+      <div>
+        <i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i>
+        <strong>Workshop usable</strong>
+        <span>Selected for routine bike, car, and garage care.</span>
+      </div>
+      <div>
+        <i class="fa-solid fa-headset" aria-hidden="true"></i>
+        <strong>Care guidance</strong>
+        <span>Contact support for fitment, usage, or bulk needs.</span>
+      </div>
+    </div>
+    <div class="product-use-grid">
+      <section class="how-to-card" aria-labelledby="how-to-use-heading">
+        <h2 id="how-to-use-heading">How to use</h2>
+        <ol>
+          <li>Check the label and confirm the surface or component is suitable.</li>
+          <li>Apply in a ventilated area, away from heat, eyes, and children.</li>
+          <li>Let the product work as directed, then wipe, rinse, buff, or lubricate as required.</li>
+        </ol>
+      </section>
+      <section class="how-to-card how-to-card--muted" aria-labelledby="best-for-heading">
+        <h2 id="best-for-heading">Best for</h2>
+        <ul>
+          <li>Routine vehicle maintenance</li>
+          <li>Detailing before rides or service</li>
+          <li>Garage and workshop replenishment</li>
+        </ul>
+      </section>
+    </div>
+    {% form 'product', product, class: 'product-form' %}
+      {% if product.variants.size > 1 %}
+        <label class="variant-select" for="ProductSelect-{{ product.id }}">
+          <span>Choose option</span>
+          <select id="ProductSelect-{{ product.id }}" name="id">
+            {% for variant in product.variants %}
+              <option value="{{ variant.id }}" {% if variant == product.selected_or_first_available_variant %}selected{% endif %} {% unless variant.available %}disabled{% endunless %}>
+                {{ variant.title }}{% unless variant.available %} - Sold out{% endunless %}
+              </option>
+            {% endfor %}
+          </select>
+        </label>
+      {% else %}
+        <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+      {% endif %}
+      {% if product.price > 0 and product.available %}
+        <button class="button" type="submit"><i class="fa-solid fa-cart-plus" aria-hidden="true"></i><span>Add to cart</span></button>
+      {% else %}
+        <a class="button" href="/pages/contact"><i class="fa-solid fa-headset" aria-hidden="true"></i><span>Contact for pricing</span></a>
+      {% endif %}
+      <a class="button button--secondary" href="/collections/vetek-auto-care"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>Back to VETEK range</span></a>
+    {% endform %}
+    <div class="product-assurance" aria-label="Product assurance">
+      <span><i class="fa-solid fa-lock" aria-hidden="true"></i>Secure checkout</span>
+      <span><i class="fa-solid fa-receipt" aria-hidden="true"></i>GST invoice support</span>
+      <span><i class="fa-solid fa-box-open" aria-hidden="true"></i>Bulk enquiries welcome</span>
+    </div>
+  </div>
+</article>
+
+{% assign related_collection = collections['vetek-auto-care'] %}
+{% if related_collection.products_count > 1 %}
+  <section class="page-shell section-block">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">More from VETEK</p>
+        <h2>Complete the care routine</h2>
+      </div>
+      <a class="text-link" href="/collections/vetek-auto-care">View all</a>
+    </div>
+    <div class="product-grid product-grid--compact">
+      {% for related_product in related_collection.products limit: 3 %}
+        {% unless related_product.id == product.id %}
+          {% render 'product-card', product: related_product %}
+        {% endunless %}
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}

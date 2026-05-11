@@ -1,0 +1,21 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Arkos VETEK Custom",
+    "theme_version": "1.0.0",
+    "theme_author": "Apareni",
+    "theme_documentation_url": "https://arkos.in/",
+    "theme_support_url": "https://arkos.in/contact-us/"
+  },
+  {
+    "name": "Brand",
+    "settings": [
+      {
+        "type": "text",
+        "id": "announcement_text",
+        "label": "Announcement text",
+        "default": "VETEK auto-care range by Arkos is now live"
+      }
+    ]
+  }
+]

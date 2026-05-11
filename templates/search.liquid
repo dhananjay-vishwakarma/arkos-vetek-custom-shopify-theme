@@ -1,0 +1,35 @@
+<section class="page-hero page-shell">
+  <p class="eyebrow">Search</p>
+  <h1>Search VETEK products</h1>
+  <form class="search-form" action="{{ routes.search_url }}" method="get" role="search">
+    <label class="visually-hidden" for="SearchInput">Search</label>
+    <input id="SearchInput" type="search" name="q" value="{{ search.terms | escape }}" placeholder="Search products">
+    <input type="hidden" name="type" value="product">
+    <button class="button" type="submit"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span>Search</span></button>
+  </form>
+</section>
+
+<section class="page-shell section-block">
+  {% if search.performed %}
+    {% assign product_results = search.results | where: 'object_type', 'product' %}
+    <div class="collection-toolbar" aria-label="Search result details">
+      <p>{{ product_results.size }} result{% unless product_results.size == 1 %}s{% endunless %} for "{{ search.terms | escape }}"</p>
+      <a class="text-link icon-link" href="/collections/vetek-auto-care"><span>Browse VETEK range</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    <div class="product-grid">
+      {% for item in product_results %}
+        {% render 'product-card', product: item %}
+      {% else %}
+        <div class="empty-panel">
+          <h2>No product results found.</h2>
+          <p>Try searching by use case, such as chain cleaner, glass cleaner, polish, or rust remover.</p>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-panel">
+      <h2>Find a product by job.</h2>
+      <p>Search by vehicle area, care routine, or VETEK product name.</p>
+    </div>
+  {% endif %}
+</section>
